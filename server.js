@@ -6,7 +6,7 @@ dotenv.config();
 
 console.log(
     "API KEY Loaded:",
-    process.env.GEMINI_API_KEY ? "YES ✅" : "NO ❌"
+    process.env.GEMINI_API_KEY ? "YES" : "NO"
 );
 
 const app = express();
@@ -26,7 +26,7 @@ app.post("/generate", async (req, res) => {
 
         if (!chapter) {
             return res.status(400).json({
-                answer: "❌ Please enter a chapter name."
+                answer: "Please enter a chapter name."
             });
         }
 
@@ -35,7 +35,7 @@ app.post("/generate", async (req, res) => {
             contents: `Explain the chapter "${chapter}" for Class 8 CBSE students in very simple language with headings and bullet points.`,
         });
 
-        console.log("Gemini response received ✅");
+        console.log("Gemini response received");
 
         res.json({
             answer: result.text
@@ -46,11 +46,13 @@ app.post("/generate", async (req, res) => {
         console.error(err);
 
         res.status(500).json({
-            answer: "❌ Gemini API error. Check the terminal."
+            answer: "Gemini API error. Check the terminal."
         });
     }
 });
 
-app.listen(3000, "0.0.0.0", () => {
-    console.log("🚀 Server running on port 3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
 });
