@@ -1,36 +1,166 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-<title>StudyGenie AI</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyGenie AI</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <div class="container">
 
-    <h1>📚 StudyGenie AI by Darsh</h1>
+    <div class="app">
 
-    <p class="subtitle">Your Personal AI Study Assistant</p>
+        <header class="header">
+            <div>
+                <h1>📚 StudyGenie AI</h1>
+                <p>Your Personal AI Study Assistant</p>
+            </div>
 
-    <input
-    type="text"
-    id="chapter"
-    placeholder="Enter Chapter Name">
+            <div class="version">
+                V2.0
+            </div>
+        </header>
 
-    <button>
-        🚀 Generate AI Summary
-    </button>
 
-    <div id="output">
-        AI Summary will appear here...
+        <main>
+
+            <!-- HERO -->
+
+            <section class="hero">
+
+                <h2>What do you want to learn today? 🚀</h2>
+
+                <p>
+                    Enter any Class 8 CBSE chapter and let StudyGenie
+                    explain it in simple language.
+                </p>
+
+                <div class="search-box">
+
+                    <input
+                        type="text"
+                        id="chapter"
+                        placeholder="Example: Microorganisms"
+                        autocomplete="off"
+                    >
+
+                    <button id="generateBtn">
+                        🚀 Generate Summary
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- TOOLS -->
+
+            <section class="tools">
+
+
+                <!-- ASK AI -->
+
+                <div class="tool-card">
+
+                    <div class="tool-icon">
+                        📝
+                    </div>
+
+                    <h3>Ask AI</h3>
+
+                    <p>
+                        Ask any question about your studies.
+                    </p>
+
+                    <input
+                        type="text"
+                        id="question"
+                        class="tool-input"
+                        placeholder="Ask your question..."
+                        autocomplete="off"
+                    >
+
+                    <button id="askAiBtn" class="tool-button">
+                        🧠 Ask AI
+                    </button>
+
+                </div>
+
+
+                <!-- QUIZ -->
+
+                <div class="tool-card">
+
+                    <div class="tool-icon">
+                        🎯
+                    </div>
+
+                    <h3>Quiz</h3>
+
+                    <p>
+                        Test your knowledge with AI-generated questions.
+                    </p>
+
+                    <button id="quizBtn" class="tool-button">
+                        🎯 Generate Quiz
+                    </button>
+
+                </div>
+
+
+                <!-- QUICK NOTES -->
+
+                <div class="tool-card">
+
+                    <div class="tool-icon">
+                        📖
+                    </div>
+
+                    <h3>Quick Notes</h3>
+
+                    <p>
+                        Get important points from any chapter.
+                    </p>
+
+                    <button id="notesBtn" class="tool-button">
+    📖 Generate Notes
+</button>
+
+                </div>
+
+            </section>
+
+
+            <!-- AI RESULT -->
+
+            <section class="result-section">
+
+                <div class="result-header">
+                    <h2>📚 AI Response</h2>
+                </div>
+
+                <div id="output">
+                    Your AI-generated answer will appear here...
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <footer>
+            Made with ❤️ by Darsh · StudyGenie AI V2.0
+        </footer>
+
     </div>
 
-    <p class="footer">Made with ❤️ by Darsh</p>
 
-</div>
-
-<script src="script.js"></script>
-
+    <script src="script.js"></script>
 
 </body>
+
 </html>
