@@ -1,48 +1,136 @@
+import "dotenv/config";
 import express from "express";
-import dotenv from "dotenv";
-import { GoogleGenAI } from "@google/genai";
 
-dotenv.config();
+import {
+    generateText,
+    getAIModel
+} from "./server/services/ai.js";
 
-console.log(
-    "API KEY Loaded:",
-    process.env.GEMINI_API_KEY ? "YES" : "NO"
-);
 
 const app = express();
 
-app.use(express.json());
-app.use(express.static("."));
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-});
+const PORT =
+    process.env.PORT || 3000;
 
 
-// =====================================================
-// 📚 GENERATE SUMMARY
-// =====================================================
+app.use(
+    express.json({
+        limit: "100kb"
+    })
+);
 
-app.post("/generate", async (req, res) => {
 
-    try {
+app.use(
+    express.static(".")
+);
 
-        const { chapter } = req.body;
 
-        console.log("Chapter received:", chapter);
+/* =====================================================
+   INPUT CLEANER
+===================================================== */
+
+function cleanInput(
+    value,
+    maxLength = 500
+) {
+
+    if (
+        typeof value !== "string"
+    ) {
+        return "";
+    }
+
+
+    return value
+        .trim()
+        .slice(0, maxLength);
+}
+
+
+/* =====================================================
+   AI ERROR HANDLER
+===================================================== */
+
+function handleAIError(
+    res,
+    err,
+    label
+) {
+
+    console.error(
+        `❌ ${label}:`,
+        err
+    );
+
+
+    if (
+        err?.code ===
+        "MISSING_API_KEY"
+    ) {
+
+        return res.status(500).json({
+            error:
+                "AI service is not configured on the server."
+        });
+
+    }
+
+
+    const status =
+        Number(err?.status)
+        ||
+        Number(err?.statusCode);
+
+
+    if (status === 429) {
+
+        return res.status(429).json({
+            error:
+                "AI quota/rate limit reached. Please try again later."
+        });
+
+    }
+
+
+    return res.status(500).json({
+        error:
+            "AI service error. Check the server terminal."
+    });
+
+}
+
+
+/* =====================================================
+   SUMMARY
+===================================================== */
+
+app.post(
+    "/generate",
+    async (req, res) => {
+
+        const chapter =
+            cleanInput(
+                req.body?.chapter
+            );
+
 
         if (!chapter) {
+
             return res.status(400).json({
-                answer: "Please enter a chapter name."
+                error:
+                    "Please enter a chapter name."
             });
+
         }
 
-        const result = await ai.models.generateContent({
 
-            model: "gemini-3.6-flash",
+        try {
 
-            contents: `
-Explain the chapter "${chapter}" for Class 8 CBSE students.
+            const answer =
+                await generateText(`
+You are StudyGenie AI, a Class 8 CBSE study assistant.
+
+Explain the chapter "${chapter}" for a Class 8 CBSE student.
 
 Use:
 
@@ -51,112 +139,122 @@ Use:
 - Bullet points
 - Important definitions
 - Examples where useful
+- Accurate school-level information
 
-Keep it suitable for an 8th-grade student.
-`
-        });
-
-        console.log("Gemini summary response received");
-
-        res.json({
-            answer: result.text
-        });
-
-    } catch (err) {
-
-        console.error("SUMMARY ERROR:");
-        console.error(err);
-
-        res.status(500).json({
-            answer: "Gemini API error. Check the terminal."
-        });
-
-    }
-
-});
+Keep it useful for revision without becoming unnecessarily long.
+`);
 
 
-// =====================================================
-// 🧠 ASK AI
-// =====================================================
-
-app.post("/ask", async (req, res) => {
-
-    try {
-
-        const { question } = req.body;
-
-        console.log("Question received:", question);
-
-        if (!question) {
-            return res.status(400).json({
-                answer: "Please enter a question."
+            res.json({
+                answer
             });
+
+
+        } catch (err) {
+
+            handleAIError(
+                res,
+                err,
+                "SUMMARY ERROR"
+            );
+
         }
 
-        const result = await ai.models.generateContent({
+    }
+);
 
-            model: "gemini-3.6-flash",
 
-            contents: `
+/* =====================================================
+   AI TUTOR
+===================================================== */
+
+app.post(
+    "/ask",
+    async (req, res) => {
+
+        const question =
+            cleanInput(
+                req.body?.question,
+                1000
+            );
+
+
+        if (!question) {
+
+            return res.status(400).json({
+                error:
+                    "Please enter a question."
+            });
+
+        }
+
+
+        try {
+
+            const answer =
+                await generateText(`
 You are StudyGenie AI, a helpful Class 8 CBSE study assistant.
 
 Answer this student's question:
 
-${question}
+"${question}"
 
 Rules:
 
-- Use simple language.
-- Keep it suitable for Class 8.
-- Use examples when useful.
+- Use simple Class 8 level language.
 - Be accurate and clear.
-`
-        });
-
-        console.log("Gemini answer response received");
-
-        res.json({
-            answer: result.text
-        });
-
-    } catch (err) {
-
-        console.error("ASK AI ERROR:");
-        console.error(err);
-
-        res.status(500).json({
-            answer: "Gemini API error while answering the question."
-        });
-
-    }
-
-});
+- Use examples when useful.
+- If the question is ambiguous, state the assumption you are making.
+`);
 
 
-// =====================================================
-// 🎯 GENERATE QUIZ
-// =====================================================
-
-app.post("/quiz", async (req, res) => {
-
-    try {
-
-        const { chapter } = req.body;
-
-        console.log("Quiz requested for:", chapter);
-
-        if (!chapter) {
-            return res.status(400).json({
-                error: "Please enter a chapter name."
+            res.json({
+                answer
             });
+
+
+        } catch (err) {
+
+            handleAIError(
+                res,
+                err,
+                "ASK AI ERROR"
+            );
+
         }
 
-        const result = await ai.models.generateContent({
+    }
+);
 
-            model: "gemini-3.6-flash",
 
-            contents: `
+/* =====================================================
+   QUIZ
+===================================================== */
+
+app.post(
+    "/quiz",
+    async (req, res) => {
+
+        const chapter =
+            cleanInput(
+                req.body?.chapter
+            );
+
+
+        if (!chapter) {
+
+            return res.status(400).json({
+                error:
+                    "Please enter a chapter name."
+            });
+
+        }
+
+
+        try {
+
+            const text =
+                await generateText(`
 Create a Class 8 CBSE quiz about the chapter "${chapter}".
 
 Create EXACTLY 5 multiple-choice questions.
@@ -164,10 +262,6 @@ Create EXACTLY 5 multiple-choice questions.
 Each question must have EXACTLY 4 options.
 
 Return ONLY valid JSON.
-Do not use markdown.
-Do not add explanations outside the JSON.
-
-Use this exact structure:
 
 {
   "quiz": [
@@ -186,127 +280,316 @@ Use this exact structure:
 
 Rules:
 
-- correctAnswer must be the NUMBER 0, 1, 2, or 3.
-- 0 means the first option.
-- 1 means the second option.
-- 2 means the third option.
-- 3 means the fourth option.
+- correctAnswer must be 0, 1, 2, or 3.
 - Questions must be appropriate for Class 8 CBSE.
-- Cover important concepts from the chapter.
-`
-        });
+- Cover important concepts.
+`);
 
-        console.log("Gemini quiz response received");
 
-        let text = result.text.trim();
+            const cleaned =
+                text
+                    .replace(
+                        /^```json\s*/i,
+                        ""
+                    )
+                    .replace(
+                        /^```\s*/i,
+                        ""
+                    )
+                    .replace(
+                        /\s*```$/i,
+                        ""
+                    )
+                    .trim();
 
-        // Remove accidental markdown code fences
-        text = text
-            .replace(/^```json\s*/i, "")
-            .replace(/^```\s*/i, "")
-            .replace(/\s*```$/i, "")
-            .trim();
 
-        const quizData = JSON.parse(text);
+            const quizData =
+                JSON.parse(cleaned);
 
-        if (
-            !quizData.quiz ||
-            !Array.isArray(quizData.quiz) ||
-            quizData.quiz.length !== 5
-        ) {
-            throw new Error("Invalid quiz format received from AI.");
+
+            if (
+                !Array.isArray(
+                    quizData.quiz
+                )
+                ||
+                quizData.quiz.length !== 5
+            ) {
+
+                throw new Error(
+                    "AI returned an invalid quiz length."
+                );
+
+            }
+
+
+            for (
+                const question
+                of quizData.quiz
+            ) {
+
+                if (
+                    typeof question.question
+                    !== "string"
+                    ||
+                    !Array.isArray(
+                        question.options
+                    )
+                    ||
+                    question.options.length !== 4
+                    ||
+                    !Number.isInteger(
+                        question.correctAnswer
+                    )
+                    ||
+                    question.correctAnswer < 0
+                    ||
+                    question.correctAnswer > 3
+                ) {
+
+                    throw new Error(
+                        "AI returned an invalid quiz structure."
+                    );
+
+                }
+
+            }
+
+
+            res.json(
+                quizData
+            );
+
+
+        } catch (err) {
+
+            handleAIError(
+                res,
+                err,
+                "QUIZ ERROR"
+            );
+
         }
-
-        res.json(quizData);
-
-    } catch (err) {
-
-        console.error("QUIZ ERROR:");
-        console.error(err);
-
-        res.status(500).json({
-            error: "Could not generate quiz. Check the terminal."
-        });
 
     }
+);
 
-});
 
+/* =====================================================
+   QUICK NOTES
+===================================================== */
 
-// =====================================================
-// 📖 GENERATE QUICK NOTES
-// =====================================================
+app.post(
+    "/notes",
+    async (req, res) => {
 
-app.post("/notes", async (req, res) => {
+        const chapter =
+            cleanInput(
+                req.body?.chapter
+            );
 
-    try {
-
-        const { chapter } = req.body;
-
-        console.log("Notes requested for:", chapter);
 
         if (!chapter) {
+
             return res.status(400).json({
-                answer: "Please enter a chapter name."
+                error:
+                    "Please enter a chapter name."
             });
+
         }
 
-        const result = await ai.models.generateContent({
 
-            model: "gemini-3.6-flash",
+        try {
 
-            contents: `
-Create quick revision notes for the Class 8 CBSE chapter "${chapter}".
+            const answer =
+                await generateText(`
+Create concise quick-revision notes for the Class 8 CBSE chapter "${chapter}".
 
 Include:
 
-1. ⭐ Key Concepts
-2. 📌 Important Definitions
-3. 💡 Important Facts
-4. 📝 Important Exam Points
-5. 🎯 3 Important Questions
+1. Key Concepts
+2. Important Definitions
+3. Important Facts
+4. Important Exam Points
+5. 3 Important Questions
 
 Rules:
 
-- Use very simple Class 8 level language.
-- Use clear headings.
-- Use bullet points.
-- Keep the notes concise but useful.
-- Do not make up facts.
-- Make the notes useful for school exams.
-`
-        });
+- Simple Class 8 language.
+- Clear headings and bullet points.
+- Concise but useful.
+- Do not invent facts.
+`);
 
-        console.log("Gemini notes response received");
+
+            res.json({
+                answer
+            });
+
+
+        } catch (err) {
+
+            handleAIError(
+                res,
+                err,
+                "NOTES ERROR"
+            );
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   DIAGRAM GENERATOR
+===================================================== */
+
+app.post(
+    "/diagram",
+    async (req, res) => {
+
+        const topic =
+            cleanInput(
+                req.body?.topic,
+                300
+            );
+
+
+        if (!topic) {
+
+            return res.status(400).json({
+                error:
+                    "Please enter a diagram topic."
+            });
+
+        }
+
+
+        try {
+
+            const text =
+                await generateText(`
+You are StudyGenie AI, a Class 8 CBSE educational assistant.
+
+Create a clear educational flowchart/diagram for:
+
+"${topic}"
+
+The diagram must help a Class 8 student understand the concept.
+
+Return ONLY valid Mermaid.js flowchart code.
+
+Do NOT use markdown code fences.
+Do NOT include explanations before or after the diagram.
+
+Use this format:
+
+flowchart TD
+A["Main Concept"] --> B["Important Part"]
+B --> C["Next Part"]
+B --> D["Another Part"]
+
+Rules:
+
+- Use flowchart TD.
+- Keep labels short and easy to read.
+- Use only safe Mermaid syntax.
+- Avoid special characters that can break Mermaid.
+- Include the most important concepts.
+- Keep it reasonably simple.
+- Do not invent scientific facts.
+`);
+
+
+            let mermaid =
+                text
+                    .replace(
+                        /^```mermaid\s*/i,
+                        ""
+                    )
+                    .replace(
+                        /^```\s*/i,
+                        ""
+                    )
+                    .replace(
+                        /\s*```$/i,
+                        ""
+                    )
+                    .trim();
+
+
+            if (
+                !mermaid
+                    .toLowerCase()
+                    .startsWith("flowchart")
+            ) {
+
+                throw new Error(
+                    "AI returned an invalid diagram."
+                );
+
+            }
+
+
+            res.json({
+                mermaid
+            });
+
+
+        } catch (err) {
+
+            handleAIError(
+                res,
+                err,
+                "DIAGRAM ERROR"
+            );
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   HEALTH
+===================================================== */
+
+app.get(
+    "/health",
+    (req, res) => {
 
         res.json({
-            answer: result.text
-        });
 
-    } catch (err) {
+            status: "ok",
 
-        console.error("NOTES ERROR:");
-        console.error(err);
+            service:
+                "StudyGenie AI",
 
-        res.status(500).json({
-            answer: "Gemini API error while generating notes. Check the terminal."
+            aiModel:
+                getAIModel()
+
         });
 
     }
+);
 
-});
 
+/* =====================================================
+   START SERVER
+===================================================== */
 
-// =====================================================
-// 🚀 START SERVER
-// =====================================================
+app.listen(
+    PORT,
+    "0.0.0.0",
+    () => {
 
-const PORT = process.env.PORT || 3000;
+        console.log(
+            `🚀 StudyGenie AI 3.1 server running on port ${PORT}`
+        );
 
-app.listen(PORT, "0.0.0.0", () => {
+        console.log(
+            `🤖 Configured AI model: ${getAIModel()}`
+        );
 
-    console.log(
-        `🚀 Server running on port ${PORT}`
-    );
-
-});
+    }
+);

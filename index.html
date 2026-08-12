@@ -1,166 +1,573 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>StudyGenie AI</title>
+    <meta
+        name="description"
+        content="StudyGenie AI — your smart Class 8 CBSE study companion."
+    >
+
+    <title>StudyGenie AI 3.2</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div class="app">
+<div class="app-shell">
 
-        <header class="header">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">SG</div>
+
             <div>
-                <h1>📚 StudyGenie AI</h1>
-                <p>Your Personal AI Study Assistant</p>
+                <strong>StudyGenie</strong>
+                <span>AI 3.1</span>
+            </div>
+        </div>
+
+        <nav class="nav">
+
+            <button class="nav-item active" data-section="dashboard">
+                <span>⌂</span> Dashboard
+            </button>
+
+            <button class="nav-item" data-section="study">
+                <span>▣</span> Study
+            </button>
+
+            <button class="nav-item" data-section="tutor">
+                <span>✦</span> AI Tutor
+            </button>
+
+            <button class="nav-item" data-section="quiz">
+                <span>✓</span> Quiz
+            </button>
+
+            <button class="nav-item" data-section="notes">
+                <span>☷</span> Quick Notes
+            </button>
+
+            <button class="nav-item" data-section="diagrams">
+                <span>◇</span> Diagrams
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="mini-card">
+                <span class="mini-label">Your progress</span>
+                <strong id="sidebarProgress">0%</strong>
+                <small id="sidebarLevel">Level 1 • 0 XP</small>
+
+                <div class="progress">
+                    <i id="sidebarProgressBar"></i>
+                </div>
             </div>
 
-            <div class="version">
-                V2.0
+            <button class="nav-item" id="themeToggle">
+                <span>◐</span> Toggle theme
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <button class="mobile-menu" id="mobileMenu">
+                ☰
+            </button>
+
+            <div>
+                <p class="eyebrow">CLASS 8 • CBSE</p>
+                <h1 id="pageTitle">
+                    Good morning, learner 👋
+                </h1>
             </div>
+
+            <div class="top-actions">
+
+                <span class="streak">
+                    🔥 <b id="streakCount">1</b> day streak
+                </span>
+
+                <div class="avatar">SG</div>
+
+            </div>
+
         </header>
 
 
-        <main>
+        <!-- DASHBOARD -->
+        <section class="section active" id="dashboard">
 
-            <!-- HERO -->
+            <div class="hero">
 
-            <section class="hero">
+                <div>
 
-                <h2>What do you want to learn today? 🚀</h2>
+                    <span class="pill">
+                        AI-powered learning
+                    </span>
+
+                    <h2>
+                        Learn smarter.<br>
+                        <em>Build confidence.</em>
+                    </h2>
+
+                    <p>
+                        Summaries, doubts, notes, quizzes
+                        and diagrams — all in one place.
+                    </p>
+
+                    <button class="primary" data-go="study">
+                        Start studying <span>→</span>
+                    </button>
+
+                </div>
+
+                <div class="hero-orbit">
+                    <div class="orbit orbit-1"></div>
+                    <div class="orbit orbit-2"></div>
+                    <div class="spark">✦</div>
+                    <div class="hero-logo">SG</div>
+                </div>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>📚</span>
+                    <div>
+                        <small>Topics studied</small>
+                        <strong id="topicsCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>✓</span>
+                    <div>
+                        <small>Quizzes completed</small>
+                        <strong id="quizCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>⚡</span>
+                    <div>
+                        <small>XP earned</small>
+                        <strong id="xpCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>🎯</span>
+                    <div>
+                        <small>Best quiz score</small>
+                        <strong id="bestScore">—</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>🏆</span>
+                    <div>
+                        <small>Current level</small>
+                        <strong id="levelCount">Level 1</strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">QUICK START</span>
+                    <h3>What are you working on?</h3>
+                </div>
+            </div>
+
+
+            <div class="feature-grid">
+
+                <button class="feature-card" data-go="study">
+                    <span class="feature-icon purple">✦</span>
+                    <b>AI Summary</b>
+                    <small>
+                        Turn a chapter into easy revision notes.
+                    </small>
+                    <span class="arrow">→</span>
+                </button>
+
+                <button class="feature-card" data-go="tutor">
+                    <span class="feature-icon blue">?</span>
+                    <b>Ask AI Tutor</b>
+                    <small>
+                        Get a clear explanation for any doubt.
+                    </small>
+                    <span class="arrow">→</span>
+                </button>
+
+                <button class="feature-card" data-go="quiz">
+                    <span class="feature-icon green">✓</span>
+                    <b>Take a Quiz</b>
+                    <small>
+                        Test your understanding with 5 questions.
+                    </small>
+                    <span class="arrow">→</span>
+                </button>
+
+                <button class="feature-card" data-go="diagrams">
+                    <span class="feature-icon orange">◇</span>
+                    <b>Create Diagram</b>
+                    <small>
+                        Visualize difficult concepts with AI.
+                    </small>
+                    <span class="arrow">→</span>
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- STUDY -->
+        <section class="section" id="study">
+
+            <div class="page-intro">
+                <span class="pill">📚 Study mode</span>
+
+                <h2>
+                    Turn chapters into
+                    <em>clear explanations.</em>
+                </h2>
 
                 <p>
-                    Enter any Class 8 CBSE chapter and let StudyGenie
-                    explain it in simple language.
+                    Enter any Class 8 CBSE chapter and let
+                    StudyGenie break it down.
+                </p>
+            </div>
+
+            <div class="tool-card">
+
+                <label for="chapterInput">
+                    Chapter name
+                </label>
+
+                <div class="input-row">
+
+                    <input
+                        id="chapterInput"
+                        placeholder="e.g. Microorganisms: Friend and Foe"
+                    >
+
+                    <button class="primary" id="summaryBtn">
+                        Generate summary
+                    </button>
+
+                </div>
+
+                <div class="result" id="summaryResult">
+                    <div class="empty-state">
+                        Your AI summary will appear here.
+                    </div>
+                </div>
+
+                <!-- SUMMARY DOWNLOAD -->
+                <div class="diagram-actions">
+
+                    <button
+                        class="primary"
+                        id="summaryDownloadBtn"
+                        disabled
+                    >
+                        ⬇️ Download Summary
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TUTOR -->
+        <section class="section" id="tutor">
+
+            <div class="page-intro">
+
+                <span class="pill">✦ AI Tutor</span>
+
+                <h2>
+                    Ask anything.
+                    <em>Understand everything.</em>
+                </h2>
+
+                <p>
+                    Ask a school question and get
+                    a simple, step-by-step explanation.
                 </p>
 
-                <div class="search-box">
+            </div>
+
+            <div class="tool-card">
+
+                <label for="questionInput">
+                    Your doubt
+                </label>
+
+                <textarea
+                    id="questionInput"
+                    rows="5"
+                    placeholder="e.g. Why does the moon not fall on Earth?"
+                ></textarea>
+
+                <button class="primary full" id="askBtn">
+                    Ask StudyGenie <span>→</span>
+                </button>
+
+                <div class="result" id="askResult">
+                    <div class="empty-state">
+                        Your explanation will appear here.
+                    </div>
+                </div>
+
+                <div class="diagram-actions">
+                    <button class="primary" id="tutorCopyBtn" disabled>📋 Copy Answer</button>
+                    <button class="primary" id="tutorDownloadBtn" disabled>⬇️ Download</button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUIZ -->
+        <section class="section" id="quiz">
+
+            <div class="page-intro">
+
+                <span class="pill">✓ Quiz mode</span>
+
+                <h2>
+                    Test your knowledge.
+                    <em>Find your weak spots.</em>
+                </h2>
+
+                <p>
+                    Generate five Class 8 questions from any chapter.
+                </p>
+
+            </div>
+
+            <div class="tool-card">
+
+                <label for="quizChapterInput">
+                    Chapter name
+                </label>
+
+                <div class="input-row">
 
                     <input
-                        type="text"
-                        id="chapter"
-                        placeholder="Example: Microorganisms"
-                        autocomplete="off"
+                        id="quizChapterInput"
+                        placeholder="e.g. Rational Numbers"
                     >
 
-                    <button id="generateBtn">
-                        🚀 Generate Summary
+                    <button class="primary" id="quizBtn">
+                        Generate quiz
                     </button>
 
                 </div>
 
-            </section>
+                <div id="quizResult" class="quiz-result"></div>
+
+                <div class="result" id="quizReview" hidden></div>
+
+            </div>
+
+        </section>
 
 
-            <!-- TOOLS -->
+        <!-- NOTES -->
+        <section class="section" id="notes">
 
-            <section class="tools">
+            <div class="page-intro">
 
+                <span class="pill">☷ Quick Notes</span>
 
-                <!-- ASK AI -->
+                <h2>
+                    Revise faster.
+                    <em>Remember better.</em>
+                </h2>
 
-                <div class="tool-card">
+                <p>
+                    Generate a compact revision sheet
+                    for your next test.
+                </p>
 
-                    <div class="tool-icon">
-                        📝
-                    </div>
+            </div>
 
-                    <h3>Ask AI</h3>
+            <div class="tool-card">
 
-                    <p>
-                        Ask any question about your studies.
-                    </p>
+                <label for="notesChapterInput">
+                    Chapter name
+                </label>
+
+                <div class="input-row">
 
                     <input
-                        type="text"
-                        id="question"
-                        class="tool-input"
-                        placeholder="Ask your question..."
-                        autocomplete="off"
+                        id="notesChapterInput"
+                        placeholder="e.g. Crop Production and Management"
                     >
 
-                    <button id="askAiBtn" class="tool-button">
-                        🧠 Ask AI
+                    <button class="primary" id="notesBtn">
+                        Create notes
+                    </button>
+
+                </div>
+
+                <div class="result" id="notesResult">
+                    <div class="empty-state">
+                        Your quick notes will appear here.
+                    </div>
+                </div>
+
+                <div class="diagram-actions">
+                    <button class="primary" id="notesCopyBtn" disabled>📋 Copy Notes</button>
+                    <button class="primary" id="notesDownloadBtn" disabled>⬇️ Download Notes</button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DIAGRAMS -->
+        <section class="section" id="diagrams">
+
+            <div class="page-intro">
+
+                <span class="pill">
+                    ◇ Diagram Generator
+                </span>
+
+                <h2>
+                    See the concept.
+                    <em>Understand it faster.</em>
+                </h2>
+
+                <p>
+                    Enter a Class 8 CBSE topic and StudyGenie
+                    will create an easy-to-understand diagram.
+                </p>
+
+            </div>
+
+            <div class="tool-card">
+
+                <label for="diagramInput">
+                    What should we visualize?
+                </label>
+
+                <div class="input-row">
+
+                    <input
+                        id="diagramInput"
+                        type="text"
+                        placeholder="e.g. Water Cycle"
+                    >
+
+                    <button class="primary" id="diagramBtn">
+                        Generate diagram ✨
                     </button>
 
                 </div>
 
 
-                <!-- QUIZ -->
+                <div class="result diagram-result" id="diagramResult">
 
-                <div class="tool-card">
-
-                    <div class="tool-icon">
-                        🎯
+                    <div class="empty-state">
+                        Your AI diagram will appear here.
                     </div>
 
-                    <h3>Quiz</h3>
+                </div>
 
-                    <p>
-                        Test your knowledge with AI-generated questions.
-                    </p>
 
-                    <button id="quizBtn" class="tool-button">
-                        🎯 Generate Quiz
+                <div class="diagram-actions">
+
+                    <button
+                        class="primary"
+                        id="diagramExplainBtn"
+                        disabled
+                    >
+                        💡 Explain
+                    </button>
+
+                    <button
+                        class="primary"
+                        id="diagramRegenerateBtn"
+                        disabled
+                    >
+                        🔄 Regenerate
+                    </button>
+
+                    <button
+                        class="primary"
+                        id="diagramDownloadBtn"
+                        disabled
+                    >
+                        ⬇️ Download
+                    </button>
+
+                    <button
+                        class="primary"
+                        id="diagramCopyBtn"
+                        disabled
+                    >
+                        📋 Copy
                     </button>
 
                 </div>
 
 
-                <!-- QUICK NOTES -->
+                <div
+                    class="result"
+                    id="diagramExplanation"
+                    hidden
+                ></div>
 
-                <div class="tool-card">
+            </div>
 
-                    <div class="tool-icon">
-                        📖
-                    </div>
-
-                    <h3>Quick Notes</h3>
-
-                    <p>
-                        Get important points from any chapter.
-                    </p>
-
-                    <button id="notesBtn" class="tool-button">
-    📖 Generate Notes
-</button>
-
-                </div>
-
-            </section>
-
-
-            <!-- AI RESULT -->
-
-            <section class="result-section">
-
-                <div class="result-header">
-                    <h2>📚 AI Response</h2>
-                </div>
-
-                <div id="output">
-                    Your AI-generated answer will appear here...
-                </div>
-
-            </section>
-
-        </main>
+        </section>
 
 
         <footer>
-            Made with ❤️ by Darsh · StudyGenie AI V2.0
+            StudyGenie AI 3.2 • Built for smarter Class 8 learning
         </footer>
 
-    </div>
+    </main>
+
+</div>
 
 
-    <script src="script.js"></script>
+<div class="toast" id="toast"></div>
+
+
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+
+<!-- App -->
+<script src="script.js"></script>
 
 </body>
-
 </html>
