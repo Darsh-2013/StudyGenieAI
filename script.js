@@ -158,10 +158,24 @@ $$("[data-section]").forEach(btn => {
 
 $$("[data-go]").forEach(btn => {
 
-    btn.addEventListener(
-        "click",
-        () => showSection(btn.dataset.go)
-    );
+    btn.addEventListener("click", () => {
+
+        const target = btn.dataset.go;
+
+        if (!target) return;
+
+        showSection(target);
+
+        const section = document.getElementById(target);
+
+        if (section) {
+            section.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+    });
 
 });
 
@@ -172,8 +186,30 @@ $$("[data-go]").forEach(btn => {
 
 $("#mobileMenu").addEventListener(
     "click",
-    () => $(".sidebar").classList.toggle("open")
+    (event) => {
+        event.stopPropagation();
+        $(".sidebar").classList.toggle("open");
+    }
 );
+
+
+// Close the mobile sidebar when tapping/clicking anywhere outside it.
+document.addEventListener("click", (event) => {
+
+    const sidebar = $(".sidebar");
+    const menuButton = $("#mobileMenu");
+
+    if (!sidebar || !menuButton) return;
+
+    if (
+        sidebar.classList.contains("open") &&
+        !sidebar.contains(event.target) &&
+        !menuButton.contains(event.target)
+    ) {
+        sidebar.classList.remove("open");
+    }
+
+});
 
 
 /* =====================================================
